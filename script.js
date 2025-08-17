@@ -1,6 +1,6 @@
 var origBoard;
 const huPlayer = 'X';
-const aiPlayer = 'Y';
+const aiPlayer = 'O';
 const winCombos = [
 	[0, 1, 2],
 	[3, 4, 5],
@@ -26,17 +26,19 @@ function startGame() {
 }
 
 function turnClick(square) {
-	if (typeof origBoard[square.target.id] == 'number') {
-		turn(square.target.id, huPlayer)
-		if (!checkWin(origBoard, huPlayer) && !checkTie()) turn(bestSpot(), aiPlayer);
-	}
+        if (typeof origBoard[square.target.id] == 'number') {
+                turn(square.target.id, huPlayer)
+                if (!checkWin(origBoard, huPlayer) && !checkTie(origBoard))
+                        turn(bestSpot(), aiPlayer);
+        }
 }
 
 function turn(squareId, player) {
-	origBoard[squareId] = player;
-	document.getElementById(squareId).innerText = player;
-	let gameWon = checkWin(origBoard, player)
-	if (gameWon) gameOver(gameWon)
+        origBoard[squareId] = player;
+        document.getElementById(squareId).innerText = player;
+        let gameWon = checkWin(origBoard, player)
+        if (gameWon) gameOver(gameWon)
+        else checkTie(origBoard)
 }
 
 function checkWin(board, player) {
@@ -68,28 +70,28 @@ function declareWinner(who) {
 	document.querySelector(".endgame .text").innerText = who;
 }
 
-function emptySquares() {
-	return origBoard.filter(s => typeof s == 'number');
+function emptySquares(board) {
+        return board.filter(s => typeof s == 'number');
 }
 
 function bestSpot() {
 	return minimax(origBoard, aiPlayer).index;
 }
 
-function checkTie() {
-	if (emptySquares().length == 0) {
-		for (var i = 0; i < cells.length; i++) {
-			cells[i].style.backgroundColor = "green";
-			cells[i].removeEventListener('click', turnClick, false);
-		}
-		declareWinner("Tie Game!")
-		return true;
-	}
-	return false;
+function checkTie(board) {
+        if (emptySquares(board).length == 0) {
+                for (var i = 0; i < cells.length; i++) {
+                        cells[i].style.backgroundColor = "green";
+                        cells[i].removeEventListener('click', turnClick, false);
+                }
+                declareWinner("Tie Game!")
+                return true;
+        }
+        return false;
 }
 
 function minimax(newBoard, player) {
-	var availSpots = emptySquares();
+        var availSpots = emptySquares(newBoard);
 
 	if (checkWin(newBoard, huPlayer)) {
 		return {score: -10};
@@ -136,5 +138,5 @@ function minimax(newBoard, player) {
 		}
 	}
 
-	return moves[bestMove];
+        return moves[bestMove];
 }
